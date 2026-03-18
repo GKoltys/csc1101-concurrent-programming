@@ -38,7 +38,7 @@ public class Delivery implements Runnable{
     private int[] randomSplit(int boxes, int sections) {
         int[] counts = new int[sections];
 
-        for (int i = 0; i < sections; i++){
+        for (int i = 0; i < boxes; i++){
             int randomBoxType = rng.nextInt(0, sections);
             counts[randomBoxType] = counts[randomBoxType] + 1;
         }

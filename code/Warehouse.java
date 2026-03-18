@@ -9,6 +9,7 @@ public class Warehouse {
 
     public static void main(String[] args){
 
+        System.out.println("Warehouse simulation started");
         WarehouseClock clock = new WarehouseClock();
         EventLogger logger = new EventLogger(clock);
         StagingArea stagingArea = new StagingArea();
@@ -21,12 +22,14 @@ public class Warehouse {
         sections.add(new Section("tools"));
         
         clock.start();
-
+ 
         // Start delivery thread
         Thread deliveryThread = new Thread(new Delivery(clock, stagingArea, logger));
         deliveryThread.start();
 
         // Initialise a Stocker
+        Thread stockerThread = new Thread(new Stocker("S1", clock, stagingArea, sections, logger));
+        stockerThread.start();
 
         // Initialise pickers based on numPickers
 
