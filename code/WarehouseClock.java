@@ -38,4 +38,14 @@ public class WarehouseClock {
         running = false;
     }
 
+    public void waitTicks(long ticks) throws InterruptedException {
+        if (ticks <= 0) return;
+        long start = getTick();
+        long finish = start + ticks;
+        
+        while (getTick() < finish){
+            Thread.sleep(tickDuration);
+        }
+    }
+
 }

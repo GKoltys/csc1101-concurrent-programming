@@ -14,10 +14,14 @@ public class StagingArea {
     );
 
     // Might need to lock this?
-    public void addDelivery(BoxCount[] deliveryBoxes){
-        for (BoxCount boxes : deliveryBoxes){
-            boxCounts.put(boxes.boxType, boxCounts.get(boxes.boxType) + boxes.count);
-            totalBoxes += 1;
+    public void addDelivery(int[] deliveryBoxes){
+        for (BoxType key : boxCounts.keySet()){
+            int i = 0;
+            int newValue = boxCounts.get(key) + deliveryBoxes[i];
+            boxCounts.put(key, newValue);
+
+            totalBoxes++;
+            i++;
         }
     }
 

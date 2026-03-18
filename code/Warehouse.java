@@ -10,7 +10,7 @@ public class Warehouse {
     public static void main(String[] args){
 
         WarehouseClock clock = new WarehouseClock();
-        EventLogger logger = new EventLogger();
+        EventLogger logger = new EventLogger(clock);
         StagingArea stagingArea = new StagingArea();
 
         List<Section> sections = new ArrayList<>();
@@ -22,7 +22,9 @@ public class Warehouse {
         
         clock.start();
 
-        // Initialise deliveries
+        // Start delivery thread
+        Thread deliveryThread = new Thread(new Delivery(clock, stagingArea, logger));
+        deliveryThread.start();
 
         // Initialise a Stocker
 

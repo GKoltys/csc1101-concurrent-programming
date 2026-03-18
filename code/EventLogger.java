@@ -16,10 +16,10 @@ public class EventLogger {
         return pickIdCounter.getAndIncrement();
     }
     
-    public synchronized void deliveryArrived(BoxCount[] boxes){
+    public synchronized void deliveryArrived(int[] boxes){
         System.out.printf("tick=%d tid=DEL event=delivery_arrived " +
             "electronics=%d books=%d medicines=%d clothes=%d tools=%d",
-            clock.getTick(), boxes[0].count, boxes[1].count, boxes[2].count, boxes[3].count, boxes[4].count
+            clock.getTick(), boxes[0], boxes[1], boxes[2], boxes[3], boxes[4]
         );
     }
 
