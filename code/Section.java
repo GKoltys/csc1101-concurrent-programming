@@ -15,24 +15,53 @@ public class Section {
         return name;
     }
 
-    // Might need to lock this since its changing
-    public int getBoxCount(){
+    public synchronized int getBoxCount(){
         return boxCount;
     }
 
-    // Give stocker exclusive access here for stocking. Is blocked while pickers are active at this section
+    // // Picker waits while stocker is active or while the section is empty
+    public synchronized void beginStocking() throws InterruptedException {
+        while (stockerPresent || pickerCount > 0) {
+            wait();
+        }
+        stockerPresent = true;
+    }
 
-    // Once stocker has access let them stock boxes of this sections type here. (unlimited space atm but will have limits in the "good project")
+    public synchronized void addBoxes(int amount) {
+        boxCount += amount;
+    }
 
     // Stocker will release access when finished
+    public synchronized void endStocking() {
+        stockerPresent = false;
+        notifyAll();
+    }
 
     // ----
 
     // Acquire access for picking, blocks for picker if stocker is stocking this section
+    public synchronized int pickOneBox(WarehouseClock clock) throws InterruptedException {
+        long waitStart = clock.getTick();
 
-    // Wait for box if picker arrives at an empty section
+        // Wait for box if picker arrives at an empty section
+        while (stockerPresent || boxCount == 0) {
+            wait();
+        }
 
-    // Picker takes a box if there is one present at the chosen section
+        int waitedTicks = (int)(clock.getTick() - waitStart);
 
-    // Picker will release access when finished
+     
+        pickerCount++;
+        try {
+            // Picker takes a box if there is one present at the chosen section
+            boxCount--;
+        } finally {
+            // Picker will release access when finished
+            pickerCount--;
+            notifyAll();
+        }
+
+        return waitedTicks;
+    }
+
 }

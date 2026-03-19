@@ -18,33 +18,33 @@ public class EventLogger {
     
     public synchronized void deliveryArrived(int[] boxes){
         System.out.printf("tick=%d tid=DEL event=delivery_arrived " +
-            "electronics=%d books=%d medicines=%d clothes=%d tools=%d",
+            "electronics=%d medicines=%d books=%d clothes=%d tools=%d%n",
             clock.getTick(), boxes[0], boxes[1], boxes[2], boxes[3], boxes[4]
         );
     }
 
     // Stocker logs
-    public synchronized void stockerLoad(String tid, BoxCount[] boxes, int total){
+    public synchronized void stockerLoad(String tid, int[] boxes, int total){
         System.out.printf("tick=%d tid=%s event=stocker_load " +
-            "electronics=%d books=%d medicines=%d clothes=%d tools=%d total_load=%d",
-            clock.getTick(), tid, boxes[0].count, boxes[1].count, boxes[2].count, boxes[3].count, boxes[4].count, total
+            "electronics=%d medicines=%d books=%d clothes=%d tools=%d total_load=%d%n",
+            clock.getTick(), tid, boxes[0], boxes[1], boxes[2], boxes[3], boxes[4], total
         );
     }
 
     public synchronized void stockerMove(String tid, String from, String to, int load){
-        System.out.printf("tick=%d tid=%s event=move from=%s to=%s load=%d",
+        System.out.printf("tick=%d tid=%s event=move from=%s to=%s load=%d%n",
             clock.getTick(), tid, from, to, load
         );
     }
 
     public synchronized void stockerBegin(String tid, String section, int amount){
-        System.out.printf("tick=%d tid=%s event=stock_begin section=%s amount=%d",
+        System.out.printf("tick=%d tid=%s event=stock_begin section=%s amount=%d%n",
             clock.getTick(), tid, section, amount
         );
     }
 
     public synchronized void stockerEnd(String tid, String section, int stocked, int remaining){
-        System.out.printf("tick=%d tid=%s event=stock_end section=%s stocked=%d remaining_load=%d",
+        System.out.printf("tick=%d tid=%s event=stock_end section=%s stocked=%d remaining_load=%d%n",
             clock.getTick(), tid, section, stocked, remaining
         );
     }
@@ -53,13 +53,13 @@ public class EventLogger {
 
     // Picker logs
     public synchronized void pickerStart(String tid, int pickId, String section){
-        System.out.printf("tick=%d tid=%s event=pick_start pick_id=%d section=%s",
+        System.out.printf("tick=%d tid=%s event=pick_start pick_id=%d section=%s%n",
             clock.getTick(), tid, pickId, section
         );
     }
 
     public synchronized void pickerDone(String tid, int pickId, String section, int waitedTicks){
-        System.out.printf("tick=%d tid=%s event=pick_done pick_id=%d section=%s waited_ticks=%d",
+        System.out.printf("tick=%d tid=%s event=pick_done pick_id=%d section=%s waited_ticks=%d%n",
             clock.getTick(), tid, pickId, section, waitedTicks
         );
     }
