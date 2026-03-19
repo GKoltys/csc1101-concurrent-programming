@@ -49,8 +49,6 @@ public class EventLogger {
         );
     }
 
-    // Could add more logs for idling?
-
     // Picker logs
     public synchronized void pickerStart(String tid, int pickId, String section){
         System.out.printf("tick=%d tid=%s event=pick_start pick_id=%d section=%s%n",
@@ -63,6 +61,4 @@ public class EventLogger {
             clock.getTick(), tid, pickId, section, waitedTicks
         );
     }
-
-    // Could add more logs for idling?
 }

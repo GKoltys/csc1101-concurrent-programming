@@ -3,8 +3,11 @@ package code;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class WarehouseClock {
-    
+    // Configurable tickDuration field which can be used to change the speed of the program
     public static final long tickDuration = 100;
+
+    // Configurable dayDuration field which will alter pick frequency
+    public static final int dayDuration = 1000;
 
     // https://docs.oracle.com/javase/tutorial/essential/concurrency/atomicvars.html
     // Using an AtomicInteger we avoid unnecessary synchronisation

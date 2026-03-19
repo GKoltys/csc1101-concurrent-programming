@@ -3,28 +3,54 @@ package code;
 import java.util.List;
 import java.util.Random;
 
-public class Picker {
+public class Picker implements Runnable{
     
     private final String tid;
+    private final WarehouseClock clock;
     private final List<Section> sections;
     private final EventLogger logger;
     private final int numPickers;
-    private final Random rng = new Random(); // need to choose between a per-tick probability or using a set seed like described in the assignment
+    private final int dayDuration;
+    private final int dailyPickAttempts = 100;
+    private final Random rng = new Random();
 
-    public Picker(String tid, List<Section> sections, EventLogger logger, int numPickers){
+    public Picker(String tid, WarehouseClock clock, List<Section> sections, EventLogger logger, int numPickers){
         this.tid = tid;
+        this.clock = clock;
         this.sections = sections;
         this.logger = logger;
         this.numPickers = numPickers;
+        this.dayDuration = WarehouseClock.dayDuration;
     }
 
-    // Compute pick rate
+    @Override
+    public void run() {
+        while (!Thread.currentThread().isInterrupted()){
+            // Calculate the time between pick attempts based on amount of pickers
+            // Lets say 1 day is 1000 ticks, and we want approximately 100 attempts per day between all pickers
+            // 1 picker = wait of 1000 / 100 = 10 ticks
+            // 5 pickers = wait of (1000 / 100) * numPickers = 50 ticks
+            try {
+                // Feels like a poor solution, doesnt take any waiting into consideration
+                // and will always result in total picks being less than the dailyPickAttempts
+                long waitTicks = (dayDuration / dailyPickAttempts) * numPickers;
+                clock.waitTicks(waitTicks);
 
-    // Choose a section to go to
+                // Chooses a random section
+                int sectionChoice = rng.nextInt(sections.size());
+                Section section = sections.get(sectionChoice);
+                int pickId = logger.nextPickId(); // TODO make sure first one is 1
 
-    // Start picking
+                // Logs pickerStart before any waiting
+                logger.pickerStart(tid, pickId, section.getName());
 
-    // Acquire access and either wait for a box to arrive or take an existing box
+                // Begin picking a box and log when done
+                int waitedTicks = section.pickOneBox(clock);
+                logger.pickerDone(tid, pickId, section.getName(), waitedTicks);
 
-    // Done picking and go again
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
 }
