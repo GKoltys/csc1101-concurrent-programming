@@ -15,17 +15,19 @@ public class WarehouseClock {
     private volatile boolean running = true;
 
     // This starts the clock thread and returns it so callers can access it
-    public Thread start(){
-        Thread t = new Thread();
-        
-        while (running){
-            try {
-                Thread.sleep(tickDuration);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+    public Thread start() {
+        Thread t = new Thread(() -> {
+            while (running) {
+                try {
+                    Thread.sleep(tickDuration);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+                currentTick.incrementAndGet();
             }
-            currentTick.incrementAndGet();
-        }
+        });
+
         t.start();
         return t;
     }

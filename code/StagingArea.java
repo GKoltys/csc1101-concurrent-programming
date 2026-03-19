@@ -1,35 +1,57 @@
 package code;
 
-import java.util.Map;
+import java.util.EnumMap;
 
 public class StagingArea {
     
     private int totalBoxes = 0;
-    private Map<BoxType, Integer> boxCounts = Map.ofEntries(
-        Map.entry(BoxType.ELECTRONICS, 0),
-        Map.entry(BoxType.MEDICINES, 0),
-        Map.entry(BoxType.BOOKS, 0),
-        Map.entry(BoxType.CLOTHES, 0),
-        Map.entry(BoxType.TOOLS, 0)
-    );
+    private final EnumMap<BoxType, Integer> boxCounts = new EnumMap<>(BoxType.class);
 
-    // Might need to lock this?
-    public void addDelivery(int[] deliveryBoxes){
-        for (BoxType key : boxCounts.keySet()){
-            int i = 0;
-            int newValue = boxCounts.get(key) + deliveryBoxes[i];
-            boxCounts.put(key, newValue);
-
-            totalBoxes++;
-            i++;
+    public StagingArea() {
+        for (BoxType type: BoxType.values()) {
+            boxCounts.put(type, 0);
         }
     }
 
-    // Need to allow stockers to collect from here when a box is available
-    // maybe based on a Condition like available boxes
+    public synchronized void addDelivery(int[] deliveryBoxes){
+        BoxType[] types = BoxType.values();
 
-    // Might need to lock this?
-    public int getTotalBoxes(){
+        for (int i = 0; i < types.length; i++) {
+            BoxType type = types[i];
+            int amount = deliveryBoxes[i];
+            boxCounts.put(type, boxCounts.get(type) + amount);
+            totalBoxes += amount;
+        }
+
+        notifyAll();
+    }
+
+    // Need to allow stockers to collect from here when a box is available
+    public synchronized int[] takeUpTo10() throws InterruptedException {
+        // wait if no available boxes
+        while (totalBoxes == 0) {
+            wait();
+        }
+
+        int[] taken = new int[BoxType.values().length];
+        int remainingCapacity = 10;
+
+        for (int i = 0; i < BoxType.values().length && remainingCapacity > 0; i++) {
+            BoxType type = BoxType.values()[i];
+            int available = boxCounts.get(type);
+            int amountToTake = Math.min(available, remainingCapacity);
+
+            taken[i] = amountToTake;
+            boxCounts.put(type, available - amountToTake);
+
+            totalBoxes -= amountToTake;
+            remainingCapacity -= amountToTake;
+        }
+
+        return taken;
+    }
+
+    public synchronized int getTotalBoxes(){
         return totalBoxes;
     }
 }
