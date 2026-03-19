@@ -44,7 +44,8 @@ public class Picker implements Runnable{
                 // Logs pickerStart before any waiting
                 logger.pickerStart(tid, pickId, section.getName());
 
-                // Begin picking a box and log when done
+                // Take a box and log when done
+                clock.waitTicks(1);
                 int waitedTicks = section.pickOneBox(clock);
                 logger.pickerDone(tid, pickId, section.getName(), waitedTicks);
 
