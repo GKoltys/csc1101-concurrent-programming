@@ -19,7 +19,7 @@ public class Section {
         return boxCount;
     }
 
-    // // Picker waits while stocker is active or while the section is empty
+    // // Stocker waits while another stocker or picker is active
     public synchronized void beginStocking() throws InterruptedException {
         while (stockerPresent || pickerCount > 0) {
             wait();
