@@ -52,9 +52,8 @@ public class Section {
         
         pickerCount++;
         try {
-            // Picker takes a box if there is one present at the chosen section taking 1 tick
+            // Picker takes a box if there is one present at the chosen section
             boxCount--;
-            clock.waitTicks(1);
         } finally {
             // Picker will release access when finished
             pickerCount--;

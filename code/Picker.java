@@ -38,6 +38,8 @@ public class Picker implements Runnable{
 
                     // Take a box and log when done
                     int waitedTicks = section.pickOneBox(clock);
+                    clock.waitTicks(1);
+
                     logger.pickerDone(tid, pickId, section.getName(), waitedTicks);
                 }
             } catch (InterruptedException e) {
