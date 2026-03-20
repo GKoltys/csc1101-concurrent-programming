@@ -16,11 +16,11 @@ public class Warehouse {
         StagingArea stagingArea = new StagingArea();
 
         List<Section> sections = new ArrayList<>();
-        sections.add(new Section("electronics"));
-        sections.add(new Section("medicines"));
-        sections.add(new Section("books"));
-        sections.add(new Section("clothes"));
-        sections.add(new Section("tools"));
+        sections.add(new Section("electronics", config.sectionCapacity));
+        sections.add(new Section("medicines", config.sectionCapacity));
+        sections.add(new Section("books", config.sectionCapacity));
+        sections.add(new Section("clothes", config.sectionCapacity));
+        sections.add(new Section("tools", config.sectionCapacity));
         
         clock.start();
  
@@ -28,9 +28,14 @@ public class Warehouse {
         Thread deliveryThread = new Thread(new Delivery(clock, stagingArea, logger, config.deliveryProbability));
         deliveryThread.start();
 
-        // Initialise a Stocker
-        Thread stockerThread = new Thread(new Stocker("S1", clock, stagingArea, sections, logger));
-        stockerThread.start();
+        // Initialise stockers
+        List<Thread> stockerThreads = new ArrayList<>();
+        for (int i = 0; i < config.numStockers; i++){
+            String tid = "S" + (i + 1);
+            stockerThreads.add(new Thread(new Stocker(tid, clock, stagingArea, sections, logger,
+                config.breakIntervalMin, config.breakIntervalMax, config.breakDuration)));
+            stockerThreads.get(i).start();
+        }
 
         // Initialise pickers with configurations
         List<Thread> pickerThreads = new ArrayList<>();

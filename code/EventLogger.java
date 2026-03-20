@@ -49,6 +49,18 @@ public class EventLogger {
         );
     }
 
+    public synchronized void stockerBreakStart(String tid, int duration) {
+        System.out.printf("tick=%d tid=%s event=break_start duration=%d%n",
+        clock.getTick(), tid, duration
+    );
+}
+
+    public synchronized void stockerBreakEnd(String tid) {
+        System.out.printf("tick=%d tid=%s event=break_end%n",
+        clock.getTick(), tid
+    );
+}
+
     // Picker logs
     public synchronized void pickerStart(String tid, int pickId, String section){
         System.out.printf("tick=%d tid=%s event=pick_start pick_id=%d section=%s%n",

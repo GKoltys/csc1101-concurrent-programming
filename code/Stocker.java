@@ -1,6 +1,7 @@
 package code;
 
 import java.util.List;
+import java.util.Random;
 
 public class Stocker implements Runnable {
     
@@ -9,20 +10,42 @@ public class Stocker implements Runnable {
     private final List<Section> sections;
     private final EventLogger logger;
 
+    private final int breakIntervalMin;
+    private final int breakIntervalMax;
+    private final int breakDuration;
+    private final Random rng = new Random();
+    private long nextBreakTick;
+
     private final WarehouseClock clock;
 
-    public Stocker(String tid, WarehouseClock clock, StagingArea stagingArea, List<Section> sections, EventLogger logger) {
+    public Stocker(String tid, WarehouseClock clock, StagingArea stagingArea, List<Section> sections, EventLogger logger, 
+        int breakIntervalMin, int breakIntervalMax, int breakDuration) {
         this.tid = tid;
         this.stagingArea = stagingArea;
         this.sections = sections;
         this.logger = logger;
         this.clock = clock;
+        this.breakIntervalMin = breakIntervalMin;
+        this.breakIntervalMax = breakIntervalMax;
+        this.breakDuration = breakDuration;
+
+        this.nextBreakTick = clock.getTick() + randomBreakInterval();
     }
 
         @Override
     public void run() {
         while (!Thread.currentThread().isInterrupted()) {
             try {
+                // Take breaks only at staging, before starting a new load
+                if (clock.getTick() >= nextBreakTick) {
+                    logger.stockerBreakStart(tid, breakDuration);
+                    clock.waitTicks(breakDuration);
+                    logger.stockerBreakEnd(tid);
+
+                    nextBreakTick = clock.getTick() + randomBreakInterval();
+                }
+
+
                 int[] load = stagingArea.takeUpTo10();
 
                 // taking from staging takes 1 tick
@@ -33,46 +56,85 @@ public class Stocker implements Runnable {
 
                 String from = "staging";
 
-                // Collect boxes from staging area, if empty then wait
-                // Distribute them across all the different sections accordingly
-                for (int i = 0; i < load.length; i++) {
-                    int amount = load[i];
-                    if (amount == 0) {
-                        continue;
+                // Keep trying until all carried boxes are stocked
+                while (remainingLoad > 0) {
+                    boolean stockedAnything = false;
+                    Section blockedSection = null;
+
+                    for (int i = 0; i < load.length; i++) {
+                        int amount = load[i];
+                        if (amount == 0) {
+                            continue;
+                        }
+
+                        Section section = sections.get(i);
+
+                        // when moving between sections
+                        if (!from.equals(section.getName())) {
+                            logger.stockerMove(tid, from, section.getName(), remainingLoad);
+
+                            // 10 ticks + remaining load
+                            clock.waitTicks(10 + remainingLoad);
+                        }
+
+                        // Once stocker has access let them stock boxes of this sections type here. (unlimited space atm but will have limits in the "good project")
+                        section.beginStocking();
+                        try {
+                            logger.stockerBegin(tid, section.getName(), amount);
+
+                            int stocked = section.addBoxes(amount);
+
+                            if (stocked == 0) {
+                                System.out.printf(
+                                "[DEBUG] tick=%d tid=%s section_full_no_space section=%s load=%d%n",
+                                clock.getTick(),
+                                tid,
+                                section.getName(),
+                                amount
+                                );
+
+                                // Remember one blocked section to wait on later
+                                if (blockedSection == null) {
+                                    blockedSection = section;
+                                }
+                             }
+
+                            // 1 tick per box stocked
+                            clock.waitTicks(stocked);
+
+                            load[i] -= stocked;
+                            remainingLoad -= stocked;
+
+                            logger.stockerEnd(tid, section.getName(), stocked, remainingLoad);
+
+                            if (stocked > 0) {
+                                stockedAnything = true;
+                            }
+
+                         } finally {
+                            // Release exclusive stocking access for this section
+                            section.endStocking();
+                        }
+
+                        from = section.getName();
                     }
 
-                    Section section = sections.get(i);
-
-                    logger.stockerMove(tid, from, section.getName(), remainingLoad);
-
-                    // move from current place to next section:
-                    // 10 ticks + remaining load
-                    clock.waitTicks(10 + remainingLoad);
-
-                    // Once stocker has access let them stock boxes of this sections type here. (unlimited space atm but will have limits in the "good project")
-                    section.beginStocking();
-                    try {
-                        logger.stockerBegin(tid, section.getName(), amount);
-
-                        // 1 tick per box stocked
-                        clock.waitTicks(amount);
-                        section.addBoxes(amount);
-
-                        remainingLoad -= amount;
-
-                        logger.stockerEnd(tid, section.getName(), amount, remainingLoad);
-                    } finally {
-                        // Release exclusive stocking access for this section
-                        section.endStocking();
+                    // if nothing was stocked, wait until space appears
+                    if (remainingLoad > 0 && !stockedAnything) {
+                        if (blockedSection != null) {
+                            blockedSection.waitForSpace();
+                        }
                     }
 
-                    from = section.getName();
                 }
 
+                // return to staging once all boxes were stocked
                 if (!from.equals("staging")) {
                     logger.stockerMove(tid, from, "staging", 0);
                     clock.waitTicks(10);
                 }
+
+
 
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -86,6 +148,11 @@ public class Stocker implements Runnable {
             sum += x;
         }
         return sum;
+    }
+
+    // create a stocker break time between 200 - 300 ticks
+    private int randomBreakInterval() {
+        return breakIntervalMin + rng.nextInt(breakIntervalMax - breakIntervalMin + 1);
     }
 
 }
