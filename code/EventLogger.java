@@ -49,16 +49,41 @@ public class EventLogger {
         );
     }
 
+    public synchronized void stockerBreakStart(String tid, int duration) {
+        System.out.printf("tick=%d tid=%s event=break_start duration=%d%n",
+        clock.getTick(), tid, duration
+    );
+}
+
+    public synchronized void stockerBreakEnd(String tid) {
+        System.out.printf("tick=%d tid=%s event=break_end%n",
+        clock.getTick(), tid
+    );
+}
+
     // Picker logs
-    public synchronized void pickerStart(String tid, int pickId, String section){
-        System.out.printf("tick=%d tid=%s event=pick_start pick_id=%d section=%s%n",
-            clock.getTick(), tid, pickId, section
+    public synchronized void pickerStart(String tid, int pickId, String section, int trolleyId){
+        System.out.printf("tick=%d tid=%s event=pick_start pick_id=%d section=%s trolley_id=%d%n",
+            clock.getTick(), tid, pickId, section, trolleyId
         );
     }
 
-    public synchronized void pickerDone(String tid, int pickId, String section, int waitedTicks){
-        System.out.printf("tick=%d tid=%s event=pick_done pick_id=%d section=%s waited_ticks=%d%n",
-            clock.getTick(), tid, pickId, section, waitedTicks
+    public synchronized void pickerDone(String tid, int pickId, String section, int waitedTicks, int trolleyId){
+        System.out.printf("tick=%d tid=%s event=pick_done pick_id=%d section=%s waited_ticks=%d trolley_id=%d%n",
+            clock.getTick(), tid, pickId, section, waitedTicks, trolleyId
+        );
+    }
+
+    // Trolley logs
+    public void acquireTrolley(String tid, int trolleyId, long waitedTicks) {
+        System.out.printf("tick=%d tid=%s event=acquire_trolley trolley_id=%d waited_ticks=%d%n",
+            clock.getTick(), tid, trolleyId, waitedTicks
+        );
+    }
+
+    public void releaseTrolley(String tid, int trolleyId) {
+        System.out.printf("tick=%d tid=%s event=release_trolley trolley_id=%d%n",
+            clock.getTick(), tid, trolleyId
         );
     }
 }
