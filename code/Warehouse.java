@@ -42,8 +42,3 @@ public class Warehouse {
         // Something for shutting down the program?
     }
 }
-
-class BoxCount{
-    public BoxType boxType;
-    public int count;
-}
