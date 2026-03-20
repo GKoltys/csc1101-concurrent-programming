@@ -6,6 +6,7 @@ import java.util.List;
 public class Warehouse {
     
     private static final int numPickers = 5;
+    private static final int numStockers = 3;
 
     public static void main(String[] args){
 
@@ -27,9 +28,13 @@ public class Warehouse {
         Thread deliveryThread = new Thread(new Delivery(clock, stagingArea, logger));
         deliveryThread.start();
 
-        // Initialise a Stocker
-        Thread stockerThread = new Thread(new Stocker("S1", clock, stagingArea, sections, logger));
-        stockerThread.start();
+        // Initialise stockers based on numStockers
+        List<Thread> stockerThreads = new ArrayList<>();
+        for (int i = 0; i < numStockers; i++){
+            String tid = "S" + (i + 1);
+            stockerThreads.add(new Thread(new Stocker(tid, clock, stagingArea, sections, logger)));
+            stockerThreads.get(i).start();
+        }
 
         // Initialise pickers based on numPickers
         List<Thread> pickerThreads = new ArrayList<>();
