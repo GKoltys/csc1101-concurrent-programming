@@ -5,10 +5,10 @@ import java.util.List;
 
 public class Warehouse {
     
-    private static final int numPickers = 5;
-    private static final int numStockers = 3;
-
     public static void main(String[] args){
+
+        String configPath = args.length > 0 ? args[0] : "config.properties";
+        WarehouseConfig config = new WarehouseConfig(configPath);
 
         System.out.println("Warehouse simulation started");
         WarehouseClock clock = new WarehouseClock();
@@ -16,39 +16,35 @@ public class Warehouse {
         StagingArea stagingArea = new StagingArea();
 
         List<Section> sections = new ArrayList<>();
-        sections.add(new Section("electronics"));
-        sections.add(new Section("medicines"));
-        sections.add(new Section("books"));
-        sections.add(new Section("clothes"));
-        sections.add(new Section("tools"));
+        sections.add(new Section("electronics", config.sectionCapacity));
+        sections.add(new Section("medicines", config.sectionCapacity));
+        sections.add(new Section("books", config.sectionCapacity));
+        sections.add(new Section("clothes", config.sectionCapacity));
+        sections.add(new Section("tools", config.sectionCapacity));
         
         clock.start();
  
-        // Start delivery thread
-        Thread deliveryThread = new Thread(new Delivery(clock, stagingArea, logger));
+        // Start delivery thread with configuration
+        Thread deliveryThread = new Thread(new Delivery(clock, stagingArea, logger, config.deliveryProbability));
         deliveryThread.start();
 
-        // Initialise stockers based on numStockers
+        // Initialise stockers
         List<Thread> stockerThreads = new ArrayList<>();
-        for (int i = 0; i < numStockers; i++){
+        for (int i = 0; i < config.numStockers; i++){
             String tid = "S" + (i + 1);
-            stockerThreads.add(new Thread(new Stocker(tid, clock, stagingArea, sections, logger)));
+            stockerThreads.add(new Thread(new Stocker(tid, clock, stagingArea, sections, logger,
+                config.breakIntervalMin, config.breakIntervalMax, config.breakDuration)));
             stockerThreads.get(i).start();
         }
 
-        // Initialise pickers based on numPickers
+        // Initialise pickers with configurations
         List<Thread> pickerThreads = new ArrayList<>();
-        for (int i = 0; i < numPickers; i++){
+        for (int i = 0; i < config.numPickers; i++){
             String tid = "P" + (i + 1);
-            pickerThreads.add(new Thread(new Picker(tid, clock, sections, logger, numPickers)));
+            pickerThreads.add(new Thread(new Picker(tid, clock, sections, logger, config.dailyPickAttempts, config.numPickers)));
             pickerThreads.get(i).start();
         }
 
         // Something for shutting down the program?
     }
-}
-
-class BoxCount{
-    public BoxType boxType;
-    public int count;
 }

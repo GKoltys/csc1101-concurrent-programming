@@ -9,12 +9,14 @@ public class Delivery implements Runnable{
     private final WarehouseClock clock;
     private final StagingArea stagingArea;
     private final EventLogger logger;
+    private final double deliveryProbability;
     private final Random rng = new Random();
 
-    public Delivery(WarehouseClock clock, StagingArea stagingArea, EventLogger logger){
+    public Delivery(WarehouseClock clock, StagingArea stagingArea, EventLogger logger, double deliveryProbability){
         this.clock = clock;
         this.stagingArea = stagingArea;
         this.logger = logger;
+        this.deliveryProbability = deliveryProbability;
     }
 
     // Every tick run a chance of a deilvery happening 1/100
@@ -24,7 +26,7 @@ public class Delivery implements Runnable{
             try {
                 clock.waitTicks(1);
 
-                if (rng.nextFloat() < 0.01){
+                if (rng.nextDouble() < deliveryProbability){
                     int[] boxCounts = randomSplit(10, BoxType.values().length);
                     stagingArea.addDelivery(boxCounts);
                     logger.deliveryArrived(boxCounts);

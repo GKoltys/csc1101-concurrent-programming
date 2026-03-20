@@ -9,11 +9,10 @@ public class Picker implements Runnable{
     private final WarehouseClock clock;
     private final List<Section> sections;
     private final EventLogger logger;
-    private final int dailyPickAttempts = 100; // Configurable field which controls how many picks should happen on average during a day
     private final float pickAttemptChance;
     private final Random rng = new Random();
 
-    public Picker(String tid, WarehouseClock clock, List<Section> sections, EventLogger logger, int numPickers){
+    public Picker(String tid, WarehouseClock clock, List<Section> sections, EventLogger logger, int dailyPickAttempts, int numPickers){
         this.tid = tid;
         this.clock = clock;
         this.sections = sections;
