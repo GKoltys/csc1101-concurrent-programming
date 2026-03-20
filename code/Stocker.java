@@ -2,6 +2,8 @@ package code;
 
 import java.util.List;
 import java.util.Random;
+import java.util.ArrayList;
+import java.util.Comparator;
 
 public class Stocker implements Runnable {
     
@@ -45,7 +47,6 @@ public class Stocker implements Runnable {
                     nextBreakTick = clock.getTick() + randomBreakInterval();
                 }
 
-
                 int[] load = stagingArea.takeUpTo10();
 
                 // taking from staging takes 1 tick
@@ -61,7 +62,19 @@ public class Stocker implements Runnable {
                     boolean stockedAnything = false;
                     Section blockedSection = null;
 
+                    // prioritise sections
+                    List<Integer> sectionOrder = new ArrayList<>();
                     for (int i = 0; i < load.length; i++) {
+                        if (load[i] > 0) {
+                            sectionOrder.add(i);
+                        }
+                    }
+                    sectionOrder.sort(Comparator.comparingInt(
+                        (Integer i) -> sections.get(i).getPriorityScore()
+                    ).reversed());
+
+                    // loop through each section type to stock
+                    for (int i : sectionOrder) {
                         int amount = load[i];
                         if (amount == 0) {
                             continue;
@@ -77,13 +90,14 @@ public class Stocker implements Runnable {
                             clock.waitTicks(10 + remainingLoad);
                         }
 
-                        // Once stocker has access let them stock boxes of this sections type here. (unlimited space atm but will have limits in the "good project")
-                        section.beginStocking();
+                        // Once stocker has access let them stock boxes of a section type
                         try {
                             logger.stockerBegin(tid, section.getName(), amount);
 
+                            // attempt stocking, may be partial
                             int stocked = section.addBoxes(amount);
 
+                            // if section full
                             if (stocked == 0) {
                                 System.out.printf(
                                 "[DEBUG] tick=%d tid=%s section_full_no_space section=%s load=%d%n",
@@ -127,7 +141,7 @@ public class Stocker implements Runnable {
                     }
 
                 }
-
+                 
                 // return to staging once all boxes were stocked
                 if (!from.equals("staging")) {
                     logger.stockerMove(tid, from, "staging", 0);
@@ -142,6 +156,7 @@ public class Stocker implements Runnable {
         }
     }
 
+    // calculates number of boxes currently carried
     private int total(int[] boxes) {
         int sum = 0;
         for (int x : boxes) {
