@@ -5,9 +5,10 @@ import java.util.List;
 
 public class Warehouse {
     
-    private static final int numPickers = 5;
-
     public static void main(String[] args){
+
+        String configPath = args.length > 0 ? args[0] : "config.properties";
+        WarehouseConfig config = new WarehouseConfig(configPath);
 
         System.out.println("Warehouse simulation started");
         WarehouseClock clock = new WarehouseClock();
@@ -23,19 +24,19 @@ public class Warehouse {
         
         clock.start();
  
-        // Start delivery thread
-        Thread deliveryThread = new Thread(new Delivery(clock, stagingArea, logger));
+        // Start delivery thread with configuration
+        Thread deliveryThread = new Thread(new Delivery(clock, stagingArea, logger, config.deliveryProbability));
         deliveryThread.start();
 
         // Initialise a Stocker
         Thread stockerThread = new Thread(new Stocker("S1", clock, stagingArea, sections, logger));
         stockerThread.start();
 
-        // Initialise pickers based on numPickers
+        // Initialise pickers with configurations
         List<Thread> pickerThreads = new ArrayList<>();
-        for (int i = 0; i < numPickers; i++){
+        for (int i = 0; i < config.numPickers; i++){
             String tid = "P" + (i + 1);
-            pickerThreads.add(new Thread(new Picker(tid, clock, sections, logger, numPickers)));
+            pickerThreads.add(new Thread(new Picker(tid, clock, sections, logger, config.dailyPickAttempts, config.numPickers)));
             pickerThreads.get(i).start();
         }
 
