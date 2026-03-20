@@ -5,7 +5,7 @@ import java.util.List;
 
 public class Warehouse {
     
-    private static final int numPickers = 2;
+    private static final int numPickers = 5;
 
     public static void main(String[] args){
 
