@@ -33,7 +33,7 @@ public class WarehouseConfig {
             properties.load(fis);
             System.out.println("Config loaded from " + configFilePath);
         } catch (IOException e){
-            System.out.println("Could not load config file, using defaults.\n" + e.getMessage());
+            System.out.println("Could not load config file, using defaults." + e.getMessage() + "\n");
         }
 
         tickDurationMS = getLong(properties, "tickDurationMs", 100);
