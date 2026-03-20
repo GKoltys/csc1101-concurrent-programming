@@ -14,6 +14,7 @@ public class Warehouse {
         WarehouseClock clock = new WarehouseClock();
         EventLogger logger = new EventLogger(clock);
         StagingArea stagingArea = new StagingArea();
+        TrolleyPool trolleyPool = new TrolleyPool(config.numTrolleys);
 
         List<Section> sections = new ArrayList<>();
         sections.add(new Section("electronics", config.sectionCapacity));
@@ -41,7 +42,7 @@ public class Warehouse {
         List<Thread> pickerThreads = new ArrayList<>();
         for (int i = 0; i < config.numPickers; i++){
             String tid = "P" + (i + 1);
-            pickerThreads.add(new Thread(new Picker(tid, clock, sections, logger, config.dailyPickAttempts, config.numPickers)));
+            pickerThreads.add(new Thread(new Picker(tid, clock, sections, logger, trolleyPool, config.dailyPickAttempts, config.numPickers)));
             pickerThreads.get(i).start();
         }
 

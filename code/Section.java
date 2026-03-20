@@ -54,8 +54,10 @@ public class Section {
         notifyAll();
     }
 
-    // called by pickers attempting to collect a box
-    public synchronized int pickOneBox(WarehouseClock clock) throws InterruptedException {
+    // ----
+
+    // Acquire access for picking, blocks for picker if stocker is stocking this section
+    public synchronized int pickOneBox(WarehouseClock clock, Trolley trolley) throws InterruptedException {
         long waitStart = clock.getTick();
         boolean countedAsWaiting = false;
 
@@ -80,8 +82,7 @@ public class Section {
         try {
             // Picker takes a box if there is one present at the chosen section
             boxCount--;
-            // space may now be available for a waiting stocker
-            notifyAll();
+            trolley.setLoad(1);
         } finally {
             // Picker will release access when finished
             pickerCount--;
