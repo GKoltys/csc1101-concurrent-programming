@@ -35,6 +35,8 @@ public class Delivery implements Runnable{
         }
     }
 
+    // An int array the size of how many sections exist is randomly populated
+    // This simulates the boxes being given a type
     private int[] randomSplit(int boxes, int sections) {
         int[] counts = new int[sections];
 
@@ -45,9 +47,4 @@ public class Delivery implements Runnable{
 
         return counts;
     }
-
-    
-    // If delivery happens populate the staging area with 10 new boxes
-
-    // Find a way to randomly allocate the different types of boxes equalling to 10
 }

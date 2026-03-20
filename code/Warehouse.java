@@ -5,7 +5,7 @@ import java.util.List;
 
 public class Warehouse {
     
-    private static final int numPickers = 0;
+    private static final int numPickers = 5;
 
     public static void main(String[] args){
 
@@ -32,6 +32,12 @@ public class Warehouse {
         stockerThread.start();
 
         // Initialise pickers based on numPickers
+        List<Thread> pickerThreads = new ArrayList<>();
+        for (int i = 0; i < numPickers; i++){
+            String tid = "P" + (i + 1);
+            pickerThreads.add(new Thread(new Picker(tid, clock, sections, logger, numPickers)));
+            pickerThreads.get(i).start();
+        }
 
         // Something for shutting down the program?
     }

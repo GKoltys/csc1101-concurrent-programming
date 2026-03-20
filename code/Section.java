@@ -49,8 +49,7 @@ public class Section {
         }
 
         int waitedTicks = (int)(clock.getTick() - waitStart);
-
-     
+        
         pickerCount++;
         try {
             // Picker takes a box if there is one present at the chosen section
