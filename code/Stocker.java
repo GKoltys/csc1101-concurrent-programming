@@ -100,8 +100,13 @@ public class Stocker implements Runnable {
                                 clock.waitTicks(10 + remainingLoad);
                             }
 
+                            boolean beganStocking = false;
+
                             // Once stocker has access let them stock boxes of a section type
                             try {
+                                section.beginStocking();
+                                beganStocking = true;
+
                                 logger.stockerBegin(tid, section.getName(), amount, trolley.getId());
 
                                 // attempt stocking, may be partial
@@ -109,13 +114,6 @@ public class Stocker implements Runnable {
 
                                 // if section full
                                 if (stocked == 0) {
-                                    System.out.printf(
-                                    "[DEBUG] tick=%d tid=%s section_full_no_space section=%s load=%d%n",
-                                    clock.getTick(),
-                                    tid,
-                                    section.getName(),
-                                    amount
-                                    );
 
                                     // Remember one blocked section to wait on later
                                     if (blockedSection == null) {
@@ -138,7 +136,10 @@ public class Stocker implements Runnable {
 
                             } finally {
                                 // Release exclusive stocking access for this section
-                                section.endStocking();
+                                if (beganStocking){
+                                    section.endStocking();
+
+                                }
                             }
 
                             from = section.getName();

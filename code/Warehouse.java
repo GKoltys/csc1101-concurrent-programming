@@ -46,6 +46,5 @@ public class Warehouse {
             pickerThreads.get(i).start();
         }
 
-        // Something for shutting down the program?
     }
 }

@@ -32,13 +32,6 @@ public class Section {
         int freeSpace = capacity - boxCount;
         int toAdd = Math.min(amount, freeSpace);
 
-        System.out.println(
-        "[DEBUG] Section=" + name +
-        " before=" + boxCount +
-        " free=" + freeSpace +
-        " requested=" + amount +
-        " stocked=" + toAdd
-    );
         boxCount += toAdd;
 
         // wake waiting pickers and stockers
@@ -53,8 +46,6 @@ public class Section {
         stockerPresent = false;
         notifyAll();
     }
-
-    // ----
 
     // Acquire access for picking, blocks for picker if stocker is stocking this section
     public synchronized int pickOneBox(WarehouseClock clock, Trolley trolley) throws InterruptedException {

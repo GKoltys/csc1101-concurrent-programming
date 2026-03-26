@@ -2,6 +2,7 @@ package code;
 
 import java.util.EnumMap;
 
+// the shared area between the delivery thread and stocker threads
 public class StagingArea {
     
     private int totalBoxes = 0;
@@ -13,6 +14,7 @@ public class StagingArea {
         }
     }
 
+    // called by delivery thread to add boxes, wakes any stockers blocked waiting for boxes
     public synchronized void addDelivery(int[] deliveryBoxes){
         BoxType[] types = BoxType.values();
 
@@ -49,9 +51,5 @@ public class StagingArea {
         }
 
         return taken;
-    }
-
-    public synchronized int getTotalBoxes(){
-        return totalBoxes;
     }
 }
