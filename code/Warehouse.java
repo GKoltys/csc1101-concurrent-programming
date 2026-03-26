@@ -34,7 +34,7 @@ public class Warehouse {
         for (int i = 0; i < config.numStockers; i++){
             String tid = "S" + (i + 1);
             stockerThreads.add(new Thread(new Stocker(tid, clock, stagingArea, sections, logger,
-                config.breakIntervalMin, config.breakIntervalMax, config.breakDuration)));
+                trolleyPool, config.breakIntervalMin, config.breakIntervalMax, config.breakDuration)));
             stockerThreads.get(i).start();
         }
 
