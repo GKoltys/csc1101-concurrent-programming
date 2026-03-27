@@ -75,13 +75,13 @@ public class EventLogger {
     }
 
     // Trolley logs
-    public void acquireTrolley(String tid, int trolleyId, long waitedTicks) {
+    public synchronized void acquireTrolley(String tid, int trolleyId, long waitedTicks) {
         System.out.printf("tick=%d tid=%s event=acquire_trolley trolley_id=%d waited_ticks=%d%n",
             clock.getTick(), tid, trolleyId, waitedTicks
         );
     }
 
-    public void releaseTrolley(String tid, int trolleyId) {
+    public synchronized void releaseTrolley(String tid, int trolleyId) {
         System.out.printf("tick=%d tid=%s event=release_trolley trolley_id=%d%n",
             clock.getTick(), tid, trolleyId
         );
