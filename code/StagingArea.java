@@ -1,7 +1,6 @@
 package code;
 
 import java.util.EnumMap;
-import java.util.Comparator;
 
 // the shared area between the delivery thread and stocker threads
 public class StagingArea {
