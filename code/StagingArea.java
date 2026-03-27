@@ -1,6 +1,7 @@
 package code;
 
 import java.util.EnumMap;
+import java.util.Comparator;
 
 // the shared area between the delivery thread and stocker threads
 public class StagingArea {
@@ -51,5 +52,43 @@ public class StagingArea {
         }
 
         return taken;
+    }
+
+    // top up an existing load so total carried becomes at most 10
+    public synchronized int[] topUpTo10(int[] currentLoad) throws InterruptedException {
+        int currentTotal = total(currentLoad);
+
+        if (currentTotal >= 10) {
+            return currentLoad;
+        }
+
+        // wait only if there are no boxes at all and trolley still needs more
+        while (totalBoxes == 0) {
+            wait();
+        }
+
+        int remainingCapacity = 10 - currentTotal;
+
+        for (int i = 0; i < BoxType.values().length && remainingCapacity > 0; i++) {
+            BoxType type = BoxType.values()[i];
+            int available = boxCounts.get(type);
+            int amountToTake = Math.min(available, remainingCapacity);
+
+            currentLoad[i] += amountToTake;
+            boxCounts.put(type, available - amountToTake);
+
+            totalBoxes -= amountToTake;
+            remainingCapacity -= amountToTake;
+        }
+
+        return currentLoad;
+    }
+
+    private int total(int[] boxes) {
+        int sum = 0;
+        for (int x : boxes) {
+            sum += x;
+        }
+        return sum;
     }
 }

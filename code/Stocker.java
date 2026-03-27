@@ -69,8 +69,6 @@ public class Stocker implements Runnable {
 
                     // Keep trying until all carried boxes are stocked
                     while (remainingLoad > 0) {
-                        boolean stockedAnything = false;
-                        Section blockedSection = null;
 
                         // prioritise sections
                         List<Integer> sectionOrder = new ArrayList<>();
@@ -112,15 +110,6 @@ public class Stocker implements Runnable {
                                 // attempt stocking, may be partial
                                 int stocked = section.addBoxes(amount);
 
-                                // if section full
-                                if (stocked == 0) {
-
-                                    // Remember one blocked section to wait on later
-                                    if (blockedSection == null) {
-                                        blockedSection = section;
-                                    }
-                                }
-
                                 // 1 tick per box stocked
                                 clock.waitTicks(stocked);
 
@@ -129,10 +118,6 @@ public class Stocker implements Runnable {
                                 trolley.setLoad(remainingLoad);
 
                                 logger.stockerEnd(tid, section.getName(), stocked, remainingLoad, trolley.getId());
-
-                                if (stocked > 0) {
-                                    stockedAnything = true;
-                                }
 
                             } finally {
                                 // Release exclusive stocking access for this section
@@ -145,14 +130,20 @@ public class Stocker implements Runnable {
                             from = section.getName();
                         }
 
-                        // if nothing was stocked
-                        if (remainingLoad > 0 && !stockedAnything) {
-                                // instead of waiting on full section forever, return to staging
+                        // if still has load
+                        if (remainingLoad > 0) {
+                            if (!from.equals("staging")) {
                                 logger.stockerMove(tid, from, "staging", remainingLoad, trolley.getId());
-
                                 clock.waitTicks(10 + remainingLoad);
+                                from = "staging";
+                            }
 
-                                break;
+                            stagingArea.topUpTo10(load);
+                            clock.waitTicks(1);
+
+                            remainingLoad = total(load);
+                            trolley.setLoad(remainingLoad);
+                            logger.stockerLoad(tid, load, remainingLoad);
                         }
 
                     }
