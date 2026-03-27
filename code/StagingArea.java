@@ -2,17 +2,24 @@ package code;
 
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Random;
 
 // the shared area between the delivery thread and stocker threads
 public class StagingArea {
     
     private int totalBoxes = 0;
     private final EnumMap<BoxType, Integer> boxCounts = new EnumMap<>(BoxType.class);
+    private final int keyCount;
+    
+    private final Random rng = new Random();
 
     public StagingArea() {
+        int keyCount = 0;
         for (BoxType type: BoxType.values()) {
             boxCounts.put(type, 0);
+            keyCount++;
         }
+        this.keyCount = keyCount;
     }
 
     // called by delivery thread to add boxes, wakes any stockers blocked waiting for boxes
@@ -39,6 +46,7 @@ public class StagingArea {
         int[] taken = new int[BoxType.values().length];
         int remainingCapacity = 10;
 
+        // First load 1 box per prioritised section
         for (int i : preferredOrder) {
             if (remainingCapacity == 0) {
                 break;
@@ -46,7 +54,7 @@ public class StagingArea {
 
             BoxType type = BoxType.values()[i];
             int available = boxCounts.get(type);
-            int amountToTake = Math.min(available, remainingCapacity);
+            int amountToTake = 1;
 
             taken[i] += amountToTake;
             boxCounts.put(type, available - amountToTake);
@@ -54,11 +62,23 @@ public class StagingArea {
             remainingCapacity -= amountToTake;
         }
 
+        // Load remaining boxes randomly
+        for (int i = 0; i < remainingCapacity; i++){
+            int randomBoxType = rng.nextInt(0, keyCount);
+
+            BoxType type = BoxType.values()[randomBoxType];
+            int available = boxCounts.get(type);
+
+            taken[randomBoxType] += 1;
+            boxCounts.put(type, available - 1);
+            totalBoxes -= 1;
+        }
+
         return taken;
     }
 
     // top up an existing load so total carried becomes at most 10
-    public synchronized int[] topUpTo10(int[] currentLoad, List<Integer> preferredOrder) throws InterruptedException {
+    public synchronized int[] topUpPrioritised(int[] currentLoad, List<Integer> preferredOrder) throws InterruptedException {
         int currentTotal = total(currentLoad);
 
         if (currentTotal >= 10) {
@@ -72,6 +92,7 @@ public class StagingArea {
 
         int remainingCapacity = 10 - currentTotal;
 
+        // Load 1 box per prioritised section
         for (int i : preferredOrder) {
             if (remainingCapacity == 0) {
                 break;
@@ -79,7 +100,7 @@ public class StagingArea {
 
             BoxType type = BoxType.values()[i];
             int available = boxCounts.get(type);
-            int amountToTake = Math.min(available, remainingCapacity);
+            int amountToTake = 1;
 
             currentLoad[i] += amountToTake;
             boxCounts.put(type, available - amountToTake);

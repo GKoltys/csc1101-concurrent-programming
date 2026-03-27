@@ -138,7 +138,7 @@ public class Stocker implements Runnable {
                                 from = "staging";
                             }
 
-                            stagingArea.topUpTo10(load, buildPriorityOrderForLoading());
+                            stagingArea.topUpPrioritised(load, buildPriorityOrderForLoading());
                             clock.waitTicks(1);
 
                             remainingLoad = total(load);
@@ -182,16 +182,16 @@ public class Stocker implements Runnable {
 
     // when taking boxes from staging prioritise empty sections and waiting pickers
     private List<Integer> buildPriorityOrderForLoading() {
-    List<Integer> order = new ArrayList<>();
-    for (int i = 0; i < sections.size(); i++) {
-        order.add(i);
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < sections.size(); i++) {
+            if (sections.get(i).getPriorityScore() != 0) order.add(i);
+        }
+
+        order.sort(Comparator.comparingInt(
+            (Integer i) -> sections.get(i).getPriorityScore()
+        ).reversed());
+
+        return order;
     }
-
-    order.sort(Comparator.comparingInt(
-        (Integer i) -> sections.get(i).getPriorityScore()
-    ).reversed());
-
-    return order;
-}
 
 }
