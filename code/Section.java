@@ -83,12 +83,6 @@ public class Section {
         return waitedTicks;
     }
 
-    // called by stockers when section is full
-    public synchronized void waitForSpace() throws InterruptedException {
-        while (boxCount >= capacity) {
-            wait();
-        }  
-    }
 
     // give section a priority score based on number of waiting pickers and if its empty
     public synchronized int getPriorityScore() {

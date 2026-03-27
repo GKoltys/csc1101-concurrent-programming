@@ -145,11 +145,14 @@ public class Stocker implements Runnable {
                             from = section.getName();
                         }
 
-                        // if nothing was stocked, wait until space appears
+                        // if nothing was stocked
                         if (remainingLoad > 0 && !stockedAnything) {
-                            if (blockedSection != null) {
-                                blockedSection.waitForSpace();
-                            }
+                                // instead of waiting on full section forever, return to staging
+                                logger.stockerMove(tid, from, "staging", remainingLoad, trolley.getId());
+
+                                clock.waitTicks(10 + remainingLoad);
+
+                                break;
                         }
 
                     }
