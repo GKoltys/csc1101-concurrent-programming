@@ -56,7 +56,7 @@ public class Stocker implements Runnable {
                 logger.acquireTrolley(tid, trolley.getId(), trolleyWaitedTicks);
                 
                 try {
-                    int[] load = stagingArea.takeUpTo10();
+                    int[] load = stagingArea.takeUpTo10(buildPriorityOrderForLoading());
 
                     // taking from staging takes 1 tick
                     clock.waitTicks(1);
@@ -138,7 +138,7 @@ public class Stocker implements Runnable {
                                 from = "staging";
                             }
 
-                            stagingArea.topUpTo10(load);
+                            stagingArea.topUpTo10(load, buildPriorityOrderForLoading());
                             clock.waitTicks(1);
 
                             remainingLoad = total(load);
@@ -179,5 +179,19 @@ public class Stocker implements Runnable {
     private int randomBreakInterval() {
         return breakIntervalMin + rng.nextInt(breakIntervalMax - breakIntervalMin + 1);
     }
+
+    // when taking boxes from staging prioritise empty sections and waiting pickers
+    private List<Integer> buildPriorityOrderForLoading() {
+    List<Integer> order = new ArrayList<>();
+    for (int i = 0; i < sections.size(); i++) {
+        order.add(i);
+    }
+
+    order.sort(Comparator.comparingInt(
+        (Integer i) -> sections.get(i).getPriorityScore()
+    ).reversed());
+
+    return order;
+}
 
 }

@@ -1,6 +1,7 @@
 package code;
 
 import java.util.EnumMap;
+import java.util.List;
 
 // the shared area between the delivery thread and stocker threads
 public class StagingArea {
@@ -29,7 +30,7 @@ public class StagingArea {
     }
 
     // Need to allow stockers to collect from here when a box is available
-    public synchronized int[] takeUpTo10() throws InterruptedException {
+    public synchronized int[] takeUpTo10(List<Integer> preferredOrder) throws InterruptedException {
         // wait if no available boxes
         while (totalBoxes == 0) {
             wait();
@@ -38,14 +39,17 @@ public class StagingArea {
         int[] taken = new int[BoxType.values().length];
         int remainingCapacity = 10;
 
-        for (int i = 0; i < BoxType.values().length && remainingCapacity > 0; i++) {
+        for (int i : preferredOrder) {
+            if (remainingCapacity == 0) {
+                break;
+            }
+
             BoxType type = BoxType.values()[i];
             int available = boxCounts.get(type);
             int amountToTake = Math.min(available, remainingCapacity);
 
-            taken[i] = amountToTake;
+            taken[i] += amountToTake;
             boxCounts.put(type, available - amountToTake);
-
             totalBoxes -= amountToTake;
             remainingCapacity -= amountToTake;
         }
@@ -54,7 +58,7 @@ public class StagingArea {
     }
 
     // top up an existing load so total carried becomes at most 10
-    public synchronized int[] topUpTo10(int[] currentLoad) throws InterruptedException {
+    public synchronized int[] topUpTo10(int[] currentLoad, List<Integer> preferredOrder) throws InterruptedException {
         int currentTotal = total(currentLoad);
 
         if (currentTotal >= 10) {
@@ -68,14 +72,17 @@ public class StagingArea {
 
         int remainingCapacity = 10 - currentTotal;
 
-        for (int i = 0; i < BoxType.values().length && remainingCapacity > 0; i++) {
+        for (int i : preferredOrder) {
+            if (remainingCapacity == 0) {
+                break;
+            }
+
             BoxType type = BoxType.values()[i];
             int available = boxCounts.get(type);
             int amountToTake = Math.min(available, remainingCapacity);
 
             currentLoad[i] += amountToTake;
             boxCounts.put(type, available - amountToTake);
-
             totalBoxes -= amountToTake;
             remainingCapacity -= amountToTake;
         }
